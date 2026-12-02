@@ -1,8 +1,10 @@
-﻿namespace BacapGenerator.Common;
+﻿using JetBrains.Annotations;
 
+namespace BacapGenerator.Common;
+
+[PublicAPI]
 public sealed record BacapTeam(string Color)
 {
-
     public static readonly BacapTeam Aqua =  new("aqua");
     public static readonly BacapTeam Black = new("black");
     public static readonly BacapTeam Blue = new("blue");
