@@ -11,6 +11,7 @@ public sealed record BacapTeam(string Color)
     public static readonly BacapTeam DarkGray =  new("dark_gray");
     public static readonly BacapTeam DarkGreen =  new("dark_green");
     public static readonly BacapTeam DarkPurple =  new("dark_purple");
+    public static readonly BacapTeam LightPurple =  new("light_purple");
     public static readonly BacapTeam DarkRed =  new("dark_red");
     public static readonly BacapTeam Gold =  new("gold");
     public static readonly BacapTeam Gray =  new("gray");
@@ -25,7 +26,7 @@ public sealed record BacapTeam(string Color)
     public static IReadOnlyCollection<BacapTeam> All { get; } =
     [
         Aqua, Black, Blue, DarkAqua, DarkBlue, DarkGray,
-        DarkGreen, DarkPurple, DarkRed, Gold, Gray, Green,
+        DarkGreen, DarkPurple, LightPurple, DarkRed, Gold, Gray, Green,
         Red, White, Yellow
     ];
 }
