@@ -25,7 +25,7 @@ public static class ChecklistEntityPresetRegistry
         "squid", "stray", "sulfur_cube", "tadpole", "trader_llama",
         "tropical_fish", "turtle", "vex", "villager", "vindicator",
         "wandering_trader", "warden", "witch", "wolf", "zombie",
-        "zombie_horse", "zombie_nautilus", "zombie_villager"
+        "zombie_horse", "zombie_nautilus", "zombie_villager", "frostbite"
     ];
 
     /// <summary>
