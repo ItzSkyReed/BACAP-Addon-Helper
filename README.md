@@ -18,6 +18,7 @@ An interactive TUI (Terminal User Interface) automation and validation toolkit f
     - Discovers all translatable text components across advancements and `.mcfunction` files.
     - Automatically generates and refreshes `base_translation.json`.
     - Patches target language files (e.g. `es_ar.json`), appending missing keys while protecting against syntax corruption and obsolete entries.
+- **Release Packaging**: Creates versioned ZIP archives for datapacks and configured language resource packs, archiving shared language packs once per addon family.
 - **Interactive Component Wizards**: Terminal UI wizards for configuring items with components: custom names, lore, trim, enchantments, banner patterns, and potion effects.
 - **Synchronization with the world folder**: Menu for synchronizing the datapack to a specific world folder ([see the wiki for details](https://github.com/ItzSkyReed/BACAP-Addon-Helper/wiki/Environment-Variables))
 ---

@@ -1,4 +1,5 @@
 ﻿using System.Diagnostics.CodeAnalysis;
+using System.IO.Compression;
 using System.Text;
 using System.Text.Json;
 using BacapGenerator.LanguagePacks.Exceptions;
@@ -30,6 +31,30 @@ public static class LanguagePackIoManager
         CommentHandling = JsonCommentHandling.Skip,
         AllowTrailingCommas = true
     };
+
+    /// <summary>
+    /// Creates a distribution ZIP archive from the entire language resource pack directory.
+    /// </summary>
+    /// <param name="packRootPath">The resource pack root directory.</param>
+    /// <param name="releaseName">The release name to use in the archive filename.</param>
+    /// <param name="version">The version string to append to the filename.</param>
+    /// <param name="outputDirectory">The directory to output the archive.</param>
+    /// <returns>A task representing the asynchronous compression process.</returns>
+    [PublicAPI]
+    public static async Task ArchiveLanguagePackAsync(string packRootPath, string releaseName, string version, string outputDirectory)
+    {
+        if (!Directory.Exists(packRootPath))
+            throw new DirectoryNotFoundException($"Language pack directory not found at '{packRootPath}'.");
+
+        Directory.CreateDirectory(outputDirectory);
+
+        var zipPath = Path.Combine(outputDirectory, $"{releaseName} {version}.zip");
+
+        if (File.Exists(zipPath))
+            File.Delete(zipPath);
+
+        await Task.Run(() => ZipFile.CreateFromDirectory(packRootPath, zipPath, CompressionLevel.Optimal, includeBaseDirectory: false));
+    }
 
     /// <summary>
     /// Reads and extracts all translation keys declared in the embedded BACAP base language template file.

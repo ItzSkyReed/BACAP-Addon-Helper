@@ -164,6 +164,8 @@ datapacks:
     language_pack:
       template: default
       path: "./resourcepacks/Enhanced_Discoveries_Language_Pack"
+      # Optional archive name (defaults to the datapack release name + " Language Pack")
+      # release_name: "Enhanced Discoveries Language Pack"
 
     # Generates mcfunction files executing:
     # scoreboard players add @s <scoreboard> <amount>

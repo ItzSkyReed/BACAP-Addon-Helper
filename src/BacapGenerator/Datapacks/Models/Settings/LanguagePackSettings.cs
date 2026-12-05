@@ -29,6 +29,14 @@ public class LanguagePackSettings
     public required string Path { get; init; }
 
     /// <summary>
+    /// Gets the optional release name of the language pack.
+    /// Defaults to the owning datapack's release name followed by "Language Pack".
+    /// </summary>
+    [PublicAPI]
+    [ConfigurationKeyName("release_name")]
+    public string? ReleaseName { get; init; }
+
+    /// <summary>
     /// Gets or sets a value indicating whether default branding tokens and message format templates
     /// harvested from <see cref="DatapackDefaults"/> should be excluded.
     /// Defaults to <see langword="true"/>.

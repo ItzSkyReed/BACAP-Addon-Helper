@@ -34,7 +34,7 @@ public partial class ReleaseMenu(
 
     /// <summary>
     /// Executes the interactive release process by prompting for versioning per parent addon family
-    /// and archiving all corresponding datapack folders into distribution archives.
+    /// and archiving all corresponding datapack and language pack folders into distribution archives.
     /// </summary>
     /// <returns>A task representing the asynchronous operation.</returns>
     /// <exception cref="InvalidOperationException">Thrown when an orphaned compatibility addon is detected.</exception>
@@ -125,9 +125,32 @@ public partial class ReleaseMenu(
 
                 await DatapackIoManager.ArchiveDatapackAsync(datapack, version, config.ReleasePath);
             }
+
+            // Archive each distinct language pack once per release family.
+            var archivedLanguagePacks = new HashSet<string>(OperatingSystem.IsWindows()
+                ? StringComparer.OrdinalIgnoreCase
+                : StringComparer.Ordinal);
+
+            foreach (var datapack in releaseFamily)
+            {
+                var settings = datapack.Settings.LanguagePackSettings;
+                if (settings is null || string.IsNullOrWhiteSpace(settings.Path))
+                    continue;
+
+                var sourcePath = Path.TrimEndingDirectorySeparator(Path.GetFullPath(settings.Path));
+                if (!archivedLanguagePacks.Add(sourcePath))
+                    continue;
+
+                var releaseName = string.IsNullOrWhiteSpace(settings.ReleaseName)
+                    ? $"{datapack.ReleaseName} Language Pack"
+                    : settings.ReleaseName;
+
+                AnsiConsole.MarkupLine($"  [green]•[/] Archiving language pack [white]{Markup.Escape(releaseName)}[/] (version [teal]{version}[/])...");
+                await LanguagePackIoManager.ArchiveLanguagePackAsync(sourcePath, releaseName, version, config.ReleasePath);
+            }
         }
 
-        TuiTheme.ShowSuccess("Successfully archived all datapacks");
+        TuiTheme.ShowSuccess("Successfully archived all datapacks and configured language packs");
         TuiTheme.WaitForKey();
 
         var processedIds = rootAddons.Select(a => a.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
