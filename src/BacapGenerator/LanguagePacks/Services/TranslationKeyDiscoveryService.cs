@@ -111,6 +111,7 @@ public static class TranslationKeyDiscoveryService
         return key.StartsWith("gui.", StringComparison.OrdinalIgnoreCase) ||
                key.StartsWith("menu.", StringComparison.OrdinalIgnoreCase) ||
                key.StartsWith("options.", StringComparison.OrdinalIgnoreCase) ||
+               key.StartsWith("enchantment.", StringComparison.OrdinalIgnoreCase) ||
                key.StartsWith("key.categories.", StringComparison.OrdinalIgnoreCase);
     }
 
