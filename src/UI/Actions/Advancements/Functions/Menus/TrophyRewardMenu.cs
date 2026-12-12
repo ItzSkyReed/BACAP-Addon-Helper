@@ -10,7 +10,6 @@ using Core.TextComponents.Models;
 using Spectre.Console;
 using UI.Actions.Common;
 using UI.Actions.Common.Components;
-using UI.Actions.Common.Components.Wizards;
 using UI.Interfaces;
 using UI.Styling;
 
@@ -107,7 +106,7 @@ public static partial class TrophyRewardMenu
         var color = PromptTrophyColor(mcData, defaultColor: "#B0CCD8");
 
         var rawLore = AnsiConsole.Prompt(
-            new TextPrompt<string>("Enter trophy description / lore (supports long text, will auto-wrap):")
+            new TextPrompt<string>("Enter trophy description / lore:")
                 .AllowEmpty()
         ).Trim();
 
@@ -123,10 +122,6 @@ public static partial class TrophyRewardMenu
                 })
         );
 
-        var descriptionLines = !string.IsNullOrWhiteSpace(rawLore)
-            ? LoreWizard.WrapText(rawLore)
-            : null;
-
         return TrophyReward.CreateNew(
             advancement: advancement,
             itemId: itemId,
@@ -134,7 +129,7 @@ public static partial class TrophyRewardMenu
             titleColor: color,
             count: count,
             deliveryType: deliveryType,
-            descriptionLines: descriptionLines
+            descriptionLines: [rawLore]
         );
     }
 
@@ -307,7 +302,7 @@ public static partial class TrophyRewardMenu
     }
 
     /// <summary>
-    /// Prompts a new description and wraps it into translatable lore lines matching the trophy's title color,
+    /// Prompts a new description and builds lore according to the trophy's tooltip settings,
     /// while preserving the standard 'Awarded for achieving' footer.
     /// </summary>
     /// <param name="trophy">The trophy reward to update.</param>
@@ -329,10 +324,8 @@ public static partial class TrophyRewardMenu
             return;
         }
 
-        var wrappedLines = LoreWizard.WrapText(input, maxWidth: 45);
-        trophy.SetStandardLore(wrappedLines, advancement);
-
-        TuiTheme.ShowSuccess($"Updated lore with {wrappedLines.Count} line(s).");
+        trophy.SetStandardLore([input], advancement);
+        TuiTheme.ShowSuccess("Updated lore description.");
         TuiTheme.WaitForKey();
     }
 
