@@ -6167,6 +6167,169 @@
 
 
 
-# All advancements, trophies and other text strings that get added in versions 1.22 or later will be added down here for easy locating by translators who wish to update their language file
+# All advancements added in version 1.22 are here
+"Glaciator": "",
+"Collect an Ice Crystal from an Ice Cave": "",
+
+"Thinner Ice!": "",
+"Stand on Brittle Ice that is about to break": "",
+
+"Frostburn": "",
+"Fall into lava while in an Ice Cave": "",
+
+"Aracold": "",
+"Defeat a Cave Spider while in an Ice Cave": "",
+
+"Slide on By": "",
+"Have a cold Sulfur Cube produce Frosted Ice": "",
+
+"Geothermal Spring": "",
+"Construct a constantly spurting geyser using Lava and Potent Sulfur": "",
+
+
+"Taking a Break": "",
+"Craft a Cushion and take a seat": "",
+
+"Why isn’t this rainbow?": "",
+"Name a cushion 'jeb_' and place it down": "",
+
+"Couch Potato": "",
+"Sit on a cushion for an entire Minecraft day": "",
+
+"Strawman Fallacy": "",
+"Use a Straw Bed to sleep through the night": "",
+
+"The Last Straw": "",
+"Use 100 Straw Beds": "",
+
+"We're Gonna Make You Poplar!": "",
+"Craft every item made out of poplar wood": "",
+
+"Fake Igloo": "",
+"Craft or collect all forms of Snow Bricks": "",
+
+"Ice Sculptor": "",
+"Craft or collect all forms of Packed Ice Bricks and Chiseled Packed Ice": "",
+
+"Deep Substrate Foliated Calcite": "",
+"Craft or collect all forms of Calcite, Polished Calcite and Polished Calcite Bricks": "",
+
+"Diorite Digger": "",
+"Craft or collect a stack of all forms of Diorite": "",
+
+"Granite Grinder": "",
+"Craft or collect a stack of all forms of Granite": "",
+
+"Andesite Accumulator": "",
+"Craft or collect a stack of all forms of Andesite": "",
+
+
+"An Autumnal Equinox": "",
+"Collect all colours of Poplar Leaves": "",
+
+"Sproing!": "",
+"Bounce on a Shelf Mushroom": "",
+
+"Pumpkin Pastures": "",
+"Plant 20 Pumpkin Seeds in a Dappled Forest": "",
+
+
+"Mr. Freeze": "",
+"Kill a Frostbite": "",
+
+
+"Ice Ball Coming Up!": "",
+"Throw an Ice Ball at something": "",
+
+"What Goes Around Comes Around": "",
+"Kill a Frostbite using an Ice Ball": "",
+
+"Pillow Fight!": "",
+"Defeat a mob where both you and it are wielding a cushion": "",
+
+
+"Poplar Vote": "",
+"Reunite all the mob vote winners in the biome of Poplar trees": "",
+
+"The Four Seasons": "",
+"Visit a Cherry Grove, Forest, Dappled Forest and Taiga in that order in a single day": "",
+
+
+"The wolves got 'em": "",
+"Find an Abandoned Camp": "",
+
+"Happy Camper": "",
+"Open an Abandoned Camp's secret chest": "",
+
+"McFlurry": "",
+"Find the Flurry Music Disc in an Igloo basement chest": "",
+
+"Mixtape Maker": "",
+"Place a Chest on top of a Jukebox so you can make a playlist": "",
+
+
+"Brain Freeze!": "",
+"Drink a Potion of Freezing": "",
+
+"Freeze Ray!": "",
+"Shoot a mob with an Arrow of Freezing": "",
+
+
+# Trophies added in 1.22
+"Cold Eye": "",
+"Trade with the trapped villager to get a jump boost potion": "",
+
+"Deep Substrate Foliated Kalkite": "",
+"The amount of time spent pondering this grubby little rock is sadly astonishing": "",
+
+"Diary of a Wimpy Kid: The Last Straw": "",
+"The third book in the hit children's series!": "",
+
+"Mr. Potato Head": "",
+"Mrs. Potato Head's not too happy with him": "",
+
+"Pickaxe Block": "",
+"Once upon an April Fools, could be voted into the game": "",
+
+"Apollo 11": "",
+"Carried the first (and second) man to the moon": "",
+
+
+# Renamed advancement in 1.21
+"Balloon Battle": "",
+
+
+# Description changes in 1.21
+# Melting
+"Bring a Stray or Frostbite to a Desert biome and then kill it": "",
+
+# Freezing
+"Bring a Husk or Parched to a snowy biome and then kill it": "",
+
+# All Around the World
+"Uncover one of every kind of Explorer Map": "",
+
+# Good For Your Bones
+"Mine some Calcite": "",
+
+# Shrooms
+"Gather both Red and Brown Mushrooms": "",
+
+# Baby, baby, baby noo!!
+"Kill one of each type of baby zombie": "",
+
+
+# Config menu updates
+"Dump Debug Information": "",
+"Dumps debug information including BACAP version and the value of every setting.": "",
+
+"Debug Info Dump": "",
+"BACAP version:": "",
+"Use Minecraft version:": "",
+
+
+
+
+# All advancements, trophies and other text strings that get added in versions 1.23 or later will be added down here for easy locating by translators who wish to update their language file
 "__END OF FILE__": "__END OF FILE__"
 }
