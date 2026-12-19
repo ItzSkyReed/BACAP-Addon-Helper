@@ -152,7 +152,7 @@ public static class DatapackFunctionsGenerator
     public static McFunction GenerateUpdateCoopTeam(IReadOnlyList<BacapAdvancement> advancements, BacapTeam team)
     {
         ArgumentNullException.ThrowIfNull(team);
-        return GenerateCoopInternal(advancements, Selector.Custom($"@a[team=bac_team{team.Color}]"), $"{DatapackDefaults.CoopBaseScoreboard}_{team.Color}");
+        return GenerateCoopInternal(advancements, Selector.Custom($"@a[team=bac_team_{team.Color}]"), $"{DatapackDefaults.CoopBaseScoreboard}_{team.Color}");
     }
 
     /// <summary>
