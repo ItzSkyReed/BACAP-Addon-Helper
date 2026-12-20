@@ -3,6 +3,8 @@ using BacapGenerator.Datapacks.Models.Settings;
 using Core.Registries;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using BacapGenerator.Common;
+using BacapGenerator.Configuration.Exceptions;
 
 namespace BacapGenerator.Datapacks.Services;
 
@@ -30,6 +32,8 @@ public partial class DatapackLoaderService(
     {
         LogFoundCountDatapacksToProcess(_datapackConfigs.Count);
 
+        ConfigureCustomTabs();
+
         foreach (var (id, settings) in _datapackConfigs)
         {
             try
@@ -56,8 +60,71 @@ public partial class DatapackLoaderService(
             }
         }
 
-        PerDatapackConfigValidator.ValidateDocumentGeneratorSections(datapackRegistry.Values);
+        PerDatapackConfigValidator.ValidateDocumentGeneratorSections(
+            datapackRegistry.Values);
+
         ResolveOverrides();
+    }
+
+    /// <summary>
+    /// Collects and validates custom advancement tabs across all configured
+    /// datapacks before any advancement files are loaded.
+    /// </summary>
+    private void ConfigureCustomTabs()
+    {
+        var defaultFolders = BacapTab.Default
+            .Select(tab => tab.FolderName)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        var customTabs = new Dictionary<string, (BacapTab Tab, string DatapackId)>(
+            StringComparer.OrdinalIgnoreCase);
+
+        foreach (var (datapackId, settings) in _datapackConfigs)
+        {
+            foreach (var (folderName, tabSettings) in settings.CustomTabs)
+            {
+                if (defaultFolders.Contains(folderName))
+                {
+                    throw new DatapackConfigurationException(
+                        datapackId,
+                        DatapackErrorKind.InvalidTabConfiguration,
+                        $"Custom tab '{folderName}' in datapack '{datapackId}' " +
+                        "conflicts with a predefined BACAP tab.",
+                        $"custom_tabs.{folderName}");
+                }
+
+                if (tabSettings is null)
+                {
+                    throw new DatapackConfigurationException(
+                        datapackId,
+                        DatapackErrorKind.InvalidTabConfiguration,
+                        $"Custom tab '{folderName}' in datapack '{datapackId}' is empty.",
+                        $"custom_tabs.{folderName}");
+                }
+
+                var tab = tabSettings.ToTab(datapackId, folderName);
+
+                if (customTabs.TryGetValue(folderName, out var existing))
+                {
+                    // Allow identical definitions shared by multiple datapacks.
+                    if (existing.Tab == tab)
+                        continue;
+
+                    throw new DatapackConfigurationException(
+                        datapackId,
+                        DatapackErrorKind.InvalidTabConfiguration,
+                        $"Conflicting definitions of custom tab '{folderName}' " +
+                        $"in datapacks '{existing.DatapackId}' and '{datapackId}'.",
+                        $"custom_tabs.{folderName}");
+                }
+
+                customTabs.Add(folderName, (tab, datapackId));
+            }
+        }
+
+        BacapTab.ConfigureCustomTabs(customTabs.Values.Select(entry => entry.Tab));
+
+        LogConfiguredTabs(BacapTab.Default.Count, customTabs.Count);
     }
 
     /// <summary>
@@ -83,6 +150,9 @@ public partial class DatapackLoaderService(
             }
         }
     }
+
+    [LoggerMessage(LogLevel.Information, "Configured {DefaultCount} predefined and {CustomCount} custom advancement tabs.")]
+    partial void LogConfiguredTabs(int defaultCount, int customCount);
 
     [LoggerMessage(LogLevel.Information, "Found {Count} datapacks to process.")]
     partial void LogFoundCountDatapacksToProcess(int count);

@@ -27,7 +27,7 @@ public sealed record BacapTab
     /// </summary>
     public string Color { get; }
 
-    private BacapTab(string folderName, string displayName, string color)
+    internal BacapTab(string folderName, string displayName, string color)
     {
         FolderName = folderName;
         DisplayName = displayName;
@@ -52,17 +52,51 @@ public sealed record BacapTab
     public static readonly BacapTab Weaponry = new("weaponry", "Weaponry", "#9D7F56");
 
     /// <summary>
-    /// Gets the collection of all predefined tabs.
+    /// Gets the collection of predefined BACAP advancement tabs.
     /// </summary>
-    public static IReadOnlyCollection<BacapTab> All { get; } =
+    public static IReadOnlyCollection<BacapTab> Default { get; } =
     [
         Adventure, Animal, Bacap, Biomes, Building, Challenges,
         Enchanting, End, Farming, Mining, Monsters, Nether,
         Potion, Redstone, Statistics, Weaponry
     ];
 
-    private static readonly FrozenDictionary<string, BacapTab> Lookup =
-        All.ToFrozenDictionary(tab => tab.FolderName, StringComparer.OrdinalIgnoreCase);
+    /// <summary>
+    /// Stores an immutable snapshot of the registered advancement tabs.
+    /// </summary>
+    private sealed class TabRegistry(IReadOnlyCollection<BacapTab> tabs)
+    {
+        public IReadOnlyCollection<BacapTab> All { get; } = tabs;
+
+        public FrozenDictionary<string, BacapTab> Lookup { get; } =
+            tabs.ToFrozenDictionary(
+                tab => tab.FolderName,
+                StringComparer.OrdinalIgnoreCase);
+    }
+
+    private static volatile TabRegistry _registry = new(Default);
+
+    /// <summary>
+    /// Gets all registered advancement tabs, including custom tabs.
+    /// </summary>
+    public static IReadOnlyCollection<BacapTab> All => _registry.All;
+
+    /// <summary>
+    /// Gets the case-insensitive lookup of all registered tabs.
+    /// </summary>
+    private static FrozenDictionary<string, BacapTab> Lookup => _registry.Lookup;
+
+    /// <summary>
+    /// Rebuilds the tab registry using the predefined and supplied custom tabs.
+    /// Previously registered custom tabs are discarded.
+    /// </summary>
+    /// <param name="customTabs">The validated custom advancement tabs.</param>
+    internal static void ConfigureCustomTabs(IEnumerable<BacapTab> customTabs)
+    {
+        ArgumentNullException.ThrowIfNull(customTabs);
+
+        _registry = new TabRegistry([.. Default, .. customTabs]);
+    }
 
     /// <summary>
     /// Attempts to resolve a <see cref="BacapTab"/> by its folder name.

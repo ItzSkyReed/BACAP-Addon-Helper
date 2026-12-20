@@ -16,7 +16,8 @@ public enum DatapackErrorKind
     InvalidScoreConfiguration,
     InvalidValidationSettings,
     InvalidCompatibilityAddonSettings,
-    InvalidDocumentGeneratorSettings
+    InvalidDocumentGeneratorSettings,
+    InvalidTabConfiguration
 }
 
 /// <summary>

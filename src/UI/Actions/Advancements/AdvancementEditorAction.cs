@@ -114,7 +114,9 @@ public class AdvancementEditorAction(DatapackRegistry registry) : IManageAdvance
                     $"Description [Gray84]({Markup.Escape(descPreview)})[/]",
 
                 AdvancementEditOption.ChangeTab =>
-                    $"Tab [{advancement.Tab.Color}]■[/] [white]{advancement.Tab.DisplayName}[/] [Gray84]({advancement.Tab.FolderName})[/]",
+                    $"Tab [{advancement.Tab.Color}]■[/] " +
+                    $"[white]{Markup.Escape(advancement.Tab.DisplayName)}[/] " +
+                    $"[Gray84]({advancement.Tab.FolderName})[/]",
 
                 AdvancementEditOption.ChangeParent =>
                     $"Parent [Gray84]({Markup.Escape(advancement.Parent ?? "None")})[/]",
@@ -265,13 +267,16 @@ public class AdvancementEditorAction(DatapackRegistry registry) : IManageAdvance
                 .Title("Select advancement tab:")
                 .EnableSearch()
                 .AddChoices(BacapTab.All)
-                .UseConverter(tab => $"[{tab.Color}]■[/] [white]{tab.DisplayName}[/] [Gray84]({tab.FolderName})[/]")
+                .UseConverter(tab =>
+                    $"[{tab.Color}]■[/] " +
+                    $"[white]{Markup.Escape(tab.DisplayName)}[/] " +
+                    $"[Gray84]({tab.FolderName})[/]")
         );
 
         TryApplyMutation(
             advancement,
             () => advancement.Tab = newTab,
-            $"Tab changed to '{newTab.DisplayName}'.");
+            $"Tab changed to '{Markup.Escape(newTab.DisplayName)}'.");
     }
 
     /// <summary>

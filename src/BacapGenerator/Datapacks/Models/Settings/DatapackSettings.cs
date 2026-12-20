@@ -88,6 +88,15 @@ public sealed class DatapackSettings
     public List<ScoreboardPointUpdateSettings> CustomPoints { get; init; } = [];
 
     /// <summary>
+    /// Gets the custom advancement tabs declared by this datapack,
+    /// keyed by their folder identifiers.
+    /// </summary>
+    [PublicAPI]
+    [ConfigurationKeyName("custom_tabs")]
+    public Dictionary<string, CustomTabSettings> CustomTabs { get; init; } =
+        new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
     /// Gets the raw configuration dictionary mapping tab folder names to milestone advancement paths.
     /// Used internally because <see cref="ConfigurationBinder"/> only supports primitive, enum, or string dictionary keys.
     /// </summary>

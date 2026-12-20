@@ -125,6 +125,21 @@ datapacks:
     path: "./datapacks/bacap_datapack"
     main_namespace: "blazeandcave"
     reward_namespace: "bacap_rewards"
+
+    # Custom Tabs Example
+#    custom_tabs:
+#      secrets:
+#        display_name: "Secrets"
+#        color: "#8E44AD"
+#
+#      pointless_statistics:
+#        display_name: "Pointless Statistics"
+#        color: "#E69138"
+#
+#      mob_collection:
+#        display_name: "Mob Collection"
+#        color: "#6AA84F"
+
     type: "reference" # Reference packs are never modified on disk
 
 

@@ -186,6 +186,13 @@ public static class AppErrorHandler
             DatapackErrorKind.InvalidDocumentGeneratorSettings =>
                 "Documentation section name is missing. Specify [yellow]document_generator.section_name[/] in [white]config.yaml[/].",
 
+            DatapackErrorKind.InvalidTabConfiguration =>
+                "Check the [yellow]custom_tabs[/] section in [white]config.yaml[/]. " +
+                "Ensure each tab has a valid folder name, a non-empty " +
+                "[yellow]display_name[/] and a hexadecimal [yellow]color[/] " +
+                "in [cyan]#RRGGBB[/] format. " +
+                "Predefined BACAP tabs cannot be overridden.",
+
             _ => "Check datapack definitions in [white]config.yaml[/]."
         };
 
