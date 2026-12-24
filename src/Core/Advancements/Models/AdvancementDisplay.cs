@@ -39,6 +39,10 @@ public record AdvancementDisplay
     [JsonPropertyName("announce_to_chat")]
     public bool AnnounceToChat { get; init; } = true;
 
+    [JsonPropertyName("background")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Background { get; init; }
+
     [JsonPropertyName("hidden")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool Hidden { get; init; }
