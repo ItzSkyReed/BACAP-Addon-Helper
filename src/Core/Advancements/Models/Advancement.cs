@@ -11,7 +11,13 @@ public record Advancement
 {
     [JsonPropertyName("display")] public AdvancementDisplay? Display { get; init; }
 
-    [JsonPropertyName("parent")] public string? Parent { get; init; }
+    [JsonPropertyName("parent")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Parent { get; init; }
+
+    [JsonPropertyName("background")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Background { get; init; }
 
     /// <summary>
     /// A dictionary where the Key is the Criterion Name, and the Value is the raw JSON of the trigger/conditions.
