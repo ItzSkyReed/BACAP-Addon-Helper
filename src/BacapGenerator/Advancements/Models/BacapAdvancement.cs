@@ -547,10 +547,15 @@ public class BacapAdvancement : ValidAdvancement
         EnsureMutable();
 
         MacroFunction.Update();
-        MsgFunction.Update();
-        ExpRewardFunction.Update();
-        ItemRewardFunction.Update();
-        TrophyRewardFunction.Update();
+
+        if (Datapack.Settings.TabRewardSettings[Tab].GenerateMessages)
+            MsgFunction.Update();
+        if (Datapack.Settings.TabRewardSettings[Tab].GenerateExperienceRewards)
+            ExpRewardFunction.Update();
+        if (Datapack.Settings.TabRewardSettings[Tab].GenerateItemRewards)
+            ItemRewardFunction.Update();
+        if (Datapack.Settings.TabRewardSettings[Tab].GenerateTrophyRewards)
+            TrophyRewardFunction.Update();
     }
 
     /// <summary>

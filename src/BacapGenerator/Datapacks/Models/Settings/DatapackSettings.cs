@@ -114,6 +114,19 @@ public sealed class DatapackSettings
                       kvp => kvp.Value)
                   ?? FrozenDictionary<BacapTab, string>.Empty;
 
+
+    [PublicAPI]
+    [ConfigurationKeyName("tab_reward_settings")]
+    public Dictionary<string, TabRewardSettings>? RawTabRewardSettings { get; init; }
+    
+    [PublicAPI]
+    public FrozenDictionary<BacapTab, TabRewardSettings> TabRewardSettings =>
+        field ??= RawTabRewardSettings?.ToFrozenDictionary(
+                      kvp => BacapTab.FromFolderName(kvp.Key),
+                      kvp => kvp.Value)
+                  ?? FrozenDictionary<BacapTab, TabRewardSettings>.Empty;
+
+
     /// <summary>
     /// Gets the reverse mapping of milestone advancement Minecraft paths to their target tabs.
     /// </summary>

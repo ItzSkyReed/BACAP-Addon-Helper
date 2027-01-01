@@ -102,7 +102,7 @@ public sealed class TrophyRewardFunction : BaseFunction
             hasChanges = true;
         }
 
-        if (hasChanges)
+        if (!hasChanges && BacapAdvancement.Datapack.Settings.TabRewardSettings[BacapAdvancement.Tab].GenerateTrophyRewards)
             Update();
     }
 
