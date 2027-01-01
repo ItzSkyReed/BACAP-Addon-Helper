@@ -1,4 +1,5 @@
 ﻿using BacapGenerator.Advancements.Models;
+using BacapGenerator.Datapacks.Models;
 using BacapGenerator.Utils;
 using Core.DataComponents.Components;
 using Core.DataComponents.Interfaces;
@@ -93,7 +94,7 @@ public record TrophyReward(ItemStack Item, TrophyDeliveryType DeliveryType = Tro
         SetStandardLore(
             descriptionLines,
             advancementTitle: advancement.TitleText,
-            advancementColor: advancement.Tier.MinecraftColor,
+            advancementColor: advancement.Tier.TitleColorInTrophy,
             descriptionColor: TitleColor);
     }
 
