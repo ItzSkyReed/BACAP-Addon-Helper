@@ -31,12 +31,14 @@ public record AdvancementMessageSettingsEntry
 /// <summary>
 /// Represents visual and structural constraints associated with a specific BACAP tier.
 /// </summary>
+/// <param name="TitleColorInTrophy">Color of the advancement title in the trophy lore.</param>
 /// <param name="Frame">The Minecraft display frame assigned to this tier.</param>
-/// <param name="DescriptionColor">The color code applied to the description, or <see langword="null"/> if unstyled.</param>
+/// <param name="DescriptionColor">Color of the advancement description in the advancement JSON.</param>
 /// <param name="IsHidden">Indicates whether the advancement should be visually hidden from the tree.</param>
 /// <param name="RequiredTab">The specific tab required by this tier, or <see langword="null"/> if universal.</param>
 public readonly record struct BacapTierProfile(
     string DescriptionColor,
+    string TitleColorInTrophy,
     bool IsHidden = false,
     AdvancementFrame? Frame = null,
     BacapTab? RequiredTab = null
@@ -60,165 +62,139 @@ public static class DatapackDefaults
 
     public const string BacapFanpacksNamespace = "bacap_fanpacks";
 
-
     // Dividers in timers, stat triggers etc
     public const string DefaultDivider = "                                             ";
     public const string DefaultDividerColor = "dark_gray";
 
+    private const string TabCompletionMessage =
+        "%1$s has completed every advancement in the %2$s tab, earning them the advancement %3$s%4$s%5$s";
 
-    private static readonly AdvancementMessageSettingsEntry AdvancementLegendEntry = new()
-    {
-        TranslationKey = "%1$s has completed every advancement in the %2$s tab, earning them the advancement %3$s%4$s%5$s",
-        TitleColor = "gold",
-        DescriptionColor = "gold"
-    };
+    private sealed record TierDefinition(
+        string TechnicalName,
+        string DisplayName,
+        string UiColor,
+        BacapTierProfile Profile,
+        AdvancementMessageSettingsEntry Message);
 
-    private static readonly AdvancementMessageSettingsEntry MilestoneEntry = new()
+    // Allocate each definition once. Only override colors that differ from the base Minecraft color.
+    private static TierDefinition Define(
+        string technicalName,
+        string displayName,
+        string minecraftColor,
+        string translationKey,
+        AdvancementFrame? frame = null,
+        string? uiColor = null,
+        string? messageDescriptionColor = null,
+        string? titleColorInTrophy = null,
+        bool isHidden = false,
+        BacapTab? requiredTab = null)
     {
-        TranslationKey = "%1$s has completed every advancement in the %2$s tab, earning them the advancement %3$s%4$s%5$s",
-        TitleColor = "yellow",
-        DescriptionColor = "#E5E74F"
-    };
+        return new TierDefinition(
+            technicalName,
+            displayName,
+            uiColor ?? minecraftColor,
+            new BacapTierProfile(
+                DescriptionColor: minecraftColor,
+                TitleColorInTrophy: titleColorInTrophy ?? minecraftColor,
+                IsHidden: isHidden,
+                Frame: frame,
+                RequiredTab: requiredTab),
+            new AdvancementMessageSettingsEntry
+            {
+                TranslationKey = translationKey,
+                TitleColor = minecraftColor,
+                DescriptionColor = messageDescriptionColor ?? minecraftColor
+            });
+    }
 
-    private static readonly AdvancementMessageSettingsEntry SuperChallengeEntry = new()
-    {
-        TranslationKey = "%1$s has completed the super challenge %2$s%3$s%4$s",
-        TitleColor = "#FF2A2A",
-        DescriptionColor = "#DC2727"
-    };
+    private static readonly TierDefinition Root = Define(
+        "root", "Root", "#CCCCCC", string.Empty,
+        frame: AdvancementFrame.Task);
 
-    private static readonly AdvancementMessageSettingsEntry HiddenEntry = new()
-    {
-        TranslationKey = "%1$s has found the hidden advancement %2$s%3$s%4$s",
-        TitleColor = "light_purple",
-        DescriptionColor = "#DE4ADC"
-    };
+    private static readonly TierDefinition TaskTier = Define(
+        "task", "Task", "green",
+        "%1$s has made the advancement %2$s%3$s%4$s",
+        frame: AdvancementFrame.Task,
+        uiColor: "#55FF55",
+        messageDescriptionColor: "#49DB49");
 
-    private static readonly AdvancementMessageSettingsEntry ChallengeEntry = new()
-    {
-        TranslationKey = "%1$s has completed the challenge %2$s%3$s%4$s",
-        TitleColor = "dark_purple",
-        DescriptionColor = "#C900C7"
-    };
+    private static readonly TierDefinition Goal = Define(
+        "goal", "Goal", "#75E1FF",
+        "%1$s has reached the goal %2$s%3$s%4$s",
+        frame: AdvancementFrame.Goal,
+        messageDescriptionColor: "#63BDD7");
 
-    private static readonly AdvancementMessageSettingsEntry GoalEntry = new()
-    {
-        TranslationKey = "%1$s has reached the goal %2$s%3$s%4$s",
-        TitleColor = "#75E1FF",
-        DescriptionColor = "#63BDD7"
-    };
+    private static readonly TierDefinition Challenge = Define(
+        "challenge", "Challenge", "dark_purple",
+        "%1$s has completed the challenge %2$s%3$s%4$s",
+        frame: AdvancementFrame.Challenge,
+        uiColor: "#AA00AA",
+        messageDescriptionColor: "#C900C7",
+        titleColorInTrophy: "light_purple");
 
-    private static readonly AdvancementMessageSettingsEntry TaskEntry = new()
-    {
-        TranslationKey = "%1$s has made the advancement %2$s%3$s%4$s",
-        TitleColor = "green",
-        DescriptionColor = "#49DB49"
-    };
+    private static readonly TierDefinition SuperChallenge = Define(
+        "super_challenge", "Super Challenge", "#FF2A2A",
+        "%1$s has completed the super challenge %2$s%3$s%4$s",
+        frame: AdvancementFrame.Challenge,
+        messageDescriptionColor: "#DC2727",
+        requiredTab: BacapTab.Challenges);
 
-    private static readonly AdvancementMessageSettingsEntry RootEntry = new()
-    {
-        TranslationKey = "",
-        TitleColor = "#CCCCCC",
-        DescriptionColor = "#CCCCCC"
-    };
+    private static readonly TierDefinition Milestone = Define(
+        "milestone", "Milestone", "yellow", TabCompletionMessage,
+        frame: AdvancementFrame.Goal,
+        uiColor: "#FFFF55",
+        messageDescriptionColor: "#E5E74F",
+        requiredTab: BacapTab.Bacap);
 
-    /// <summary>
-    /// Resolves default message settings for the specified advancement tier.
-    /// </summary>
-    /// <param name="tier">The advancement tier to resolve.</param>
-    /// <returns>The pre-allocated <see cref="AdvancementMessageSettingsEntry"/> instance.</returns>
-    /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="tier"/> contains an undefined enum value.</exception>
-    /// <example>
-    /// <code>
-    /// AdvancementMessageSettingsEntry entry = BacapAdvancementTier.Challenge.GetDefaultMessage();
-    /// </code>
-    /// </example>
-    public static AdvancementMessageSettingsEntry GetDefaultMessage(this BacapAdvancementTier tier) => tier switch
+    private static readonly TierDefinition AdvancementLegend = Define(
+        "advancement_legend", "Advancement Legend", "gold", TabCompletionMessage,
+        frame: AdvancementFrame.Challenge,
+        uiColor: "#FFAA00",
+        requiredTab: BacapTab.Bacap);
+
+    // Hidden advancements retain their original frame.
+    private static readonly TierDefinition Hidden = Define(
+        "hidden", "Hidden", "light_purple",
+        "%1$s has found the hidden advancement %2$s%3$s%4$s",
+        uiColor: "#FF55FF",
+        messageDescriptionColor: "#DE4ADC",
+        titleColorInTrophy: "#FFAEFF",
+        isHidden: true);
+
+    private static TierDefinition GetDefinition(BacapAdvancementTier tier) => tier switch
     {
-        BacapAdvancementTier.AdvancementLegend => AdvancementLegendEntry,
-        BacapAdvancementTier.Milestone => MilestoneEntry,
-        BacapAdvancementTier.SuperChallenge => SuperChallengeEntry,
-        BacapAdvancementTier.Hidden => HiddenEntry,
-        BacapAdvancementTier.Challenge => ChallengeEntry,
-        BacapAdvancementTier.Goal => GoalEntry,
-        BacapAdvancementTier.Task => TaskEntry,
-        BacapAdvancementTier.Root => RootEntry,
+        BacapAdvancementTier.Root => Root,
+        BacapAdvancementTier.Task => TaskTier,
+        BacapAdvancementTier.Goal => Goal,
+        BacapAdvancementTier.Challenge => Challenge,
+        BacapAdvancementTier.SuperChallenge => SuperChallenge,
+        BacapAdvancementTier.Milestone => Milestone,
+        BacapAdvancementTier.AdvancementLegend => AdvancementLegend,
+        BacapAdvancementTier.Hidden => Hidden,
         _ => throw new ArgumentOutOfRangeException(nameof(tier), tier, "Unsupported advancement tier.")
     };
 
-    private static readonly BacapTierProfile AdvancementLegendTierProfile = new()
+    extension(BacapAdvancementTier tier)
     {
-        Frame = AdvancementFrame.Challenge,
-        DescriptionColor = "gold",
-        RequiredTab = BacapTab.Bacap
-    };
+        public string TechnicalName => GetDefinition(tier).TechnicalName;
+        public string DisplayName => GetDefinition(tier).DisplayName;
 
-    private static readonly BacapTierProfile MilestoneTierProfile = new()
+        /// <summary>Hex color used by Spectre.Console.</summary>
+        public string Color => GetDefinition(tier).UiColor;
+
+        /// <summary>Base Minecraft color used by the advancement description and announcement title.</summary>
+        public string MinecraftColor => GetDefinition(tier).Profile.DescriptionColor;
+
+        /// <summary>Color of the advancement title below the trophy description.</summary>
+        public string TitleColorInTrophy => GetDefinition(tier).Profile.TitleColorInTrophy;
+    }
+
+    extension(BacapAdvancementTier tier)
     {
-        Frame = AdvancementFrame.Goal,
-        DescriptionColor = "yellow",
-        RequiredTab = BacapTab.Bacap
-    };
+        public AdvancementMessageSettingsEntry GetDefaultMessage() =>
+            GetDefinition(tier).Message;
 
-    private static readonly BacapTierProfile SuperChallengeTierProfile = new()
-    {
-        Frame = AdvancementFrame.Challenge,
-        DescriptionColor = "#FF2A2A",
-        RequiredTab = BacapTab.Challenges
-    };
-
-    private static readonly BacapTierProfile HiddenTierProfile = new()
-    {
-        DescriptionColor = "light_purple",
-        IsHidden = true
-    };
-
-    private static readonly BacapTierProfile ChallengeTierProfile = new()
-    {
-        Frame = AdvancementFrame.Challenge,
-        DescriptionColor = "dark_purple"
-    };
-
-    private static readonly BacapTierProfile GoalTierProfile = new()
-    {
-        Frame = AdvancementFrame.Goal,
-        DescriptionColor = "#75E1FF"
-    };
-
-    private static readonly BacapTierProfile TaskTierProfile = new()
-    {
-        Frame = AdvancementFrame.Task,
-        DescriptionColor = "green"
-    };
-
-    private static readonly BacapTierProfile RootTierProfile = new()
-    {
-        Frame = AdvancementFrame.Task,
-        DescriptionColor = "#CCCCCC"
-    };
-
-
-    /// <summary>
-    /// Resolves default tier profile for the specified advancement tier.
-    /// </summary>
-    /// <param name="tier">The advancement tier to resolve.</param>
-    /// <returns>The pre-allocated <see cref="BacapTierProfile"/> instance.</returns>
-    /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="tier"/> contains an undefined enum value.</exception>
-    /// <example>
-    /// <code>
-    /// AdvancementMessageSettingsEntry entry = BacapAdvancementTier.Challenge.GetDefaultMessage();
-    /// </code>
-    /// </example>
-    public static BacapTierProfile GetTierProfile(this BacapAdvancementTier tier) => tier switch
-    {
-        BacapAdvancementTier.AdvancementLegend => AdvancementLegendTierProfile,
-        BacapAdvancementTier.Milestone => MilestoneTierProfile,
-        BacapAdvancementTier.SuperChallenge => SuperChallengeTierProfile,
-        BacapAdvancementTier.Hidden => HiddenTierProfile,
-        BacapAdvancementTier.Challenge => ChallengeTierProfile,
-        BacapAdvancementTier.Goal => GoalTierProfile,
-        BacapAdvancementTier.Task => TaskTierProfile,
-        BacapAdvancementTier.Root => RootTierProfile,
-        _ => throw new ArgumentOutOfRangeException(nameof(tier), tier, "Unsupported advancement tier.")
-    };
+        public BacapTierProfile GetTierProfile() =>
+            GetDefinition(tier).Profile;
+    }
 }

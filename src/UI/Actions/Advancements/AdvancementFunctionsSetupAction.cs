@@ -1,6 +1,7 @@
 ﻿using BacapGenerator.Advancements.Functions;
 using BacapGenerator.Advancements.Models;
 using BacapGenerator.Datapacks;
+using BacapGenerator.Datapacks.Models;
 using BacapGenerator.Datapacks.Models.Settings;
 using Spectre.Console;
 using UI.Actions.Advancements.Functions;

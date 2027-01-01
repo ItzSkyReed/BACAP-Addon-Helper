@@ -1,5 +1,6 @@
 ﻿using BacapGenerator.Advancements.Models;
 using BacapGenerator.Datapacks;
+using BacapGenerator.Datapacks.Models;
 using BacapGenerator.Utils;
 using Core.Registries;
 using Spectre.Console;
@@ -74,7 +75,7 @@ public class AdvancementInfoAction(DatapackRegistry registry, MinecraftData mine
             : null;
 
         // Resolve color based on parent tier, fallback to default grey
-        var parentColor = parentAdvancement?.Tier.Color ?? "Grey84";
+        var parentColor = parentAdvancement?.Tier.MinecraftColor ?? "Grey84";
         var parentText = Markup.Escape(parentMcPath ?? "None (Root)");
 
         table.AddRow(
