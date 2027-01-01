@@ -56,8 +56,7 @@ public sealed class ExpRewardFunction : BaseFunction
     /// <summary>
     /// Updates or removes the experience reward and tellraw commands depending on whether the amount is greater than zero.
     /// </summary>
-    [PublicAPI]
-    public override void Update()
+    protected override void UpdateCore()
     {
         var xpIndex = Function.Lines.FindIndex(line =>
             line is ExecutableLine { Command: ExperienceCommand { Action: ExperienceAction.Add } expCmd } &&

@@ -1,4 +1,5 @@
-﻿using BacapGenerator.Advancements.Models;
+﻿using BacapGenerator.Advancements.Filtering;
+using BacapGenerator.Advancements.Models;
 using BacapGenerator.Common;
 using BacapGenerator.Datapacks.Models;
 using BacapGenerator.Datapacks.Models.Settings.Scoreboards;
@@ -158,14 +159,14 @@ public static class DatapackFunctionsGenerator
     /// <summary>
     /// Generates a function that awards reward trophies to players who unlocked the corresponding advancements.
     /// </summary>
-    /// <param name="advancements">The list of advancements mapped to trophy rewards.</param>
+    /// <param name="advancements">The local advancements to check for enabled trophy rewards.</param>
     /// <returns>A configured <see cref="McFunction"/> containing trophy grant commands.</returns>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="advancements"/> is <see langword="null"/>.</exception>
     public static McFunction GenerateGrantTrophies(IReadOnlyList<BacapAdvancement> advancements)
     {
         ArgumentNullException.ThrowIfNull(advancements);
 
-        return BuildFunction(advancements, advancement =>
+        return BuildFunction(advancements.GetWithTrophies().ToList(), advancement =>
         {
             var functionCommand = new FunctionCommand(
                 $"{advancement.Datapack.Settings.RewardNamespace}:trophy/{MinecraftUtils.StripNamespace(advancement.McPath)}");

@@ -1,7 +1,7 @@
-﻿using BacapGenerator.Advancements.Models;
+﻿using BacapGenerator.Advancements.Functions;
+using BacapGenerator.Advancements.Models;
 using BacapGenerator.Datapacks;
 using BacapGenerator.Datapacks.Models.Settings;
-using BacapGenerator.Io;
 using Spectre.Console;
 using UI.Actions.Advancements.Functions;
 using UI.Interfaces;
@@ -29,7 +29,7 @@ public class AdvancementFunctionsSetupAction(DatapackRegistry registry) : IManag
         var targetAdvancements = registry.Values
             .Where(dp => dp.Settings.IsRewardModifiableAddon())
             .SelectMany(dp => dp.Advancements.OfType<BacapAdvancement>())
-            .Where(adv => adv.Datapack.Settings.HasAnyMissingReward(adv))
+            .Where(adv => DatapackSettings.HasAnyMissingReward(adv))
             .ToList();
 
         if (targetAdvancements.Count == 0)
@@ -46,21 +46,10 @@ public class AdvancementFunctionsSetupAction(DatapackRegistry registry) : IManag
         for (var i = 0; i < targetAdvancements.Count; i++)
         {
             var advancement = targetAdvancements[i];
-            var settings = advancement.Datapack.Settings;
             var stepNumber = i + 1;
             var totalSteps = targetAdvancements.Count;
 
-            // Invalidate cached disk information before inspecting requirements
-            advancement.ExpRewardFunction.File.Refresh();
-            advancement.ItemRewardFunction.File.Refresh();
-            advancement.TrophyRewardFunction.File.Refresh();
-
-            // Strictly check whether this specific advancement requires the file
-            var missingExp = settings.RequiresExpReward(advancement) && !advancement.ExpRewardFunction.File.Exists;
-            var missingItems = settings.RequiresItemReward(advancement) && !advancement.ItemRewardFunction.File.Exists;
-            var missingTrophies = settings.RequiresTrophyReward(advancement) && !advancement.TrophyRewardFunction.File.Exists;
-
-            RenderAdvancementSummary(advancement, settings, stepNumber, totalSteps);
+            RenderAdvancementSummary(advancement, stepNumber, totalSteps);
 
             var userChoice = AnsiConsole.Prompt(
                 new SelectionPrompt<string>()
@@ -76,28 +65,20 @@ public class AdvancementFunctionsSetupAction(DatapackRegistry registry) : IManag
                     continue;
             }
 
-            // Experience reward wizard
-            if (missingExp)
-            {
+            if (advancement.ExpRewardFunction.IsMissing)
                 await new ChangeExpAction(advancement).ExecuteAsync();
-                AdvancementIoManager.SaveAdvancement(advancement);
-            }
 
-            // Item reward wizard
-            if (missingItems)
+            if (advancement.ItemRewardFunction.IsMissing)
             {
-                RenderAdvancementSummary(advancement, settings, stepNumber, totalSteps);
+                RenderAdvancementSummary(advancement, stepNumber, totalSteps);
                 await new ChangeItemAction(advancement).ExecuteAsync();
-                AdvancementIoManager.SaveAdvancement(advancement);
             }
 
-            // Trophy reward wizard
-            if (!missingTrophies)
-                continue;
-
-            RenderAdvancementSummary(advancement, settings, stepNumber, totalSteps);
-            await new ChangeTrophyAction(advancement).ExecuteAsync();
-            AdvancementIoManager.SaveAdvancement(advancement);
+            if (advancement.TrophyRewardFunction.IsMissing)
+            {
+                RenderAdvancementSummary(advancement, stepNumber, totalSteps);
+                await new ChangeTrophyAction(advancement).ExecuteAsync();
+            }
         }
 
         TuiTheme.ShowSuccess("All selected advancements have been processed successfully.");
@@ -108,39 +89,19 @@ public class AdvancementFunctionsSetupAction(DatapackRegistry registry) : IManag
     /// Flushes residual input buffer and renders an informative summary card for the active advancement.
     /// </summary>
     /// <param name="advancement">The advancement being displayed.</param>
-    /// <param name="settings">The settings of the parent datapack.</param>
     /// <param name="stepNumber">Current index in the batch sequence (1-based).</param>
     /// <param name="totalSteps">Total number of advancements in the batch sequence.</param>
     private static void RenderAdvancementSummary(
         BacapAdvancement advancement,
-        DatapackSettings settings,
         int stepNumber,
         int totalSteps)
     {
         while (Console.KeyAvailable)
             Console.ReadKey(intercept: true);
 
-        advancement.ExpRewardFunction.File.Refresh();
-        advancement.ItemRewardFunction.File.Refresh();
-        advancement.TrophyRewardFunction.File.Refresh();
-
-        var expStatus = FormatRewardStatus(
-            isSupported: settings.SupportsExpRewards(),
-            isRequired: settings.RequiresExpReward(advancement),
-            isOverride: advancement.IsOverride,
-            exists: advancement.ExpRewardFunction.File.Exists);
-
-        var itemStatus = FormatRewardStatus(
-            isSupported: settings.SupportsItemRewards(),
-            isRequired: settings.RequiresItemReward(advancement),
-            isOverride: advancement.IsOverride,
-            exists: advancement.ItemRewardFunction.File.Exists);
-
-        var trophyStatus = FormatRewardStatus(
-            isSupported: settings.SupportsTrophyRewards(),
-            isRequired: settings.RequiresTrophyReward(advancement),
-            isOverride: advancement.IsOverride,
-            exists: advancement.TrophyRewardFunction.File.Exists);
+        var expStatus = FormatRewardStatus(advancement.ExpRewardFunction, advancement.IsOverride);
+        var itemStatus = FormatRewardStatus(advancement.ItemRewardFunction, advancement.IsOverride);
+        var trophyStatus = FormatRewardStatus(advancement.TrophyRewardFunction, advancement.IsOverride);
 
         TuiTheme.RenderHeader(Markup.Escape($"Reward Setup [{stepNumber}/{totalSteps}]"));
 
@@ -168,22 +129,15 @@ public class AdvancementFunctionsSetupAction(DatapackRegistry registry) : IManag
     /// <summary>
     /// Formats the UI status label accurately distinguishing between configured, inherited, missing, and disabled states.
     /// </summary>
-    /// <param name="isSupported">Whether the reward category is enabled in the datapack settings.</param>
-    /// <param name="isRequired">Whether this advancement strictly mandates a local reward function.</param>
+    /// <param name="function">The reward function being displayed.</param>
     /// <param name="isOverride">Whether this advancement overrides a parent datapack definition.</param>
-    /// <param name="exists">Whether the function file currently exists on disk.</param>
     /// <returns>A formatted markup string representing the operational status.</returns>
-    private static string FormatRewardStatus(bool isSupported, bool isRequired, bool isOverride, bool exists)
+    private static string FormatRewardStatus(BaseFunction function, bool isOverride) => function.Mode switch
     {
-        if (!isSupported)
-            return "[Gray70]Disabled[/]";
-
-        if (exists)
-            return isOverride ? "[green]Overridden[/]" : "[green]Configured[/]";
-
-        if (isOverride && !isRequired)
-            return "[Gray84]Inherited (Parent)[/]";
-
-        return "[red]Missing[/]";
-    }
+        FunctionMode.Disabled => "[Gray70]Disabled[/]",
+        FunctionMode.Inherited => "[Gray84]Inherited (Parent)[/]",
+        _ when function.ExistsOnDisk => isOverride ? "[green]Overridden[/]" : "[green]Configured[/]",
+        FunctionMode.Optional => "[Gray84]Optional[/]",
+        _ => "[red]Missing[/]"
+    };
 }

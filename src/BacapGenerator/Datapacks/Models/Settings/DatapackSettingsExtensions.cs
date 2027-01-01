@@ -73,70 +73,39 @@ public static class DatapackSettingsExtensions
         /// </summary>
         /// <param name="advancement">The target BACAP advancement.</param>
         /// <returns><see langword="true"/> if the experience file is mandatory; otherwise, <see langword="false"/>.</returns>
-        public bool RequiresExpReward(BacapAdvancement advancement)
-        {
-            if (advancement.Tier == BacapAdvancementTier.Root || !settings.SupportsExpRewards())
-                return false;
-
-            return !advancement.IsOverride || settings.CompatibilityAddonSettings.IsOverridedExpRewards;
-        }
+        public bool RequiresExpReward(BacapAdvancement advancement) =>
+            advancement.ExpRewardFunction.IsRequired;
 
         /// <summary>
         /// Evaluates whether a specific advancement is strictly required to have an item reward function file in this datapack.
         /// </summary>
         /// <param name="advancement">The target BACAP advancement.</param>
         /// <returns><see langword="true"/> if the item reward file is mandatory; otherwise, <see langword="false"/>.</returns>
-        public bool RequiresItemReward(BacapAdvancement advancement)
-        {
-            if (advancement.Tier == BacapAdvancementTier.Root || !settings.SupportsItemRewards())
-                return false;
-
-            return !advancement.IsOverride || settings.CompatibilityAddonSettings.IsOverridedItemRewards;
-        }
+        public bool RequiresItemReward(BacapAdvancement advancement) =>
+            advancement.ItemRewardFunction.IsRequired;
 
         /// <summary>
         /// Evaluates whether a specific advancement is strictly required to have a trophy reward function file in this datapack.
         /// </summary>
         /// <param name="advancement">The target BACAP advancement.</param>
         /// <returns><see langword="true"/> if the trophy file is mandatory; otherwise, <see langword="false"/>.</returns>
-        public bool RequiresTrophyReward(BacapAdvancement advancement)
-        {
-            if (advancement.Tier == BacapAdvancementTier.Root || !settings.SupportsTrophyRewards())
-                return false;
-
-            return !advancement.IsOverride || settings.CompatibilityAddonSettings.IsOverridedTrophyRewards;
-        }
+        public bool RequiresTrophyReward(BacapAdvancement advancement) =>
+            advancement.TrophyRewardFunction.IsRequired;
 
         /// <summary>
         /// Checks whether an advancement has at least one active reward function existing physically on disk in this datapack.
         /// </summary>
         /// <param name="advancement">The BACAP advancement to inspect.</param>
         /// <returns><see langword="true"/> if at least one enabled reward file exists; otherwise, <see langword="false"/>.</returns>
-        public bool HasAnyExistingReward(BacapAdvancement advancement)
-        {
-            advancement.ExpRewardFunction.File.Refresh();
-            advancement.ItemRewardFunction.File.Refresh();
-            advancement.TrophyRewardFunction.File.Refresh();
-
-            return (settings.SupportsExpRewards() && advancement.ExpRewardFunction.File.Exists)
-                   || (settings.SupportsItemRewards() && advancement.ItemRewardFunction.File.Exists)
-                   || (settings.SupportsTrophyRewards() && advancement.TrophyRewardFunction.File.Exists);
-        }
+        public static bool HasAnyExistingReward(BacapAdvancement advancement) =>
+            advancement.RewardFunctions.Any(f => f is { IsEnabled: true, ExistsOnDisk: true });
 
         /// <summary>
         /// Checks whether an advancement is missing any mandatory reward function on disk according to its tier and override status.
         /// </summary>
         /// <param name="advancement">The BACAP advancement to inspect.</param>
         /// <returns><see langword="true"/> if a mandatory reward file is missing; otherwise, <see langword="false"/>.</returns>
-        public bool HasAnyMissingReward(BacapAdvancement advancement)
-        {
-            advancement.ExpRewardFunction.File.Refresh();
-            advancement.ItemRewardFunction.File.Refresh();
-            advancement.TrophyRewardFunction.File.Refresh();
-
-            return (settings.RequiresExpReward(advancement) && !advancement.ExpRewardFunction.File.Exists)
-                   || (settings.RequiresItemReward(advancement) && !advancement.ItemRewardFunction.File.Exists)
-                   || (settings.RequiresTrophyReward(advancement) && !advancement.TrophyRewardFunction.File.Exists);
-        }
+        public static bool HasAnyMissingReward(BacapAdvancement advancement) =>
+            advancement.RewardFunctions.Any(f => f.IsMissing);
     }
 }

@@ -8,7 +8,6 @@ using Core.McFunctions.Models.Extensions;
 using Core.TextComponents.Components;
 using Core.TextComponents.Events;
 using Core.TextComponents.Models;
-using JetBrains.Annotations;
 
 namespace BacapGenerator.Advancements.Functions;
 
@@ -41,8 +40,7 @@ public sealed class MsgFunction : BaseFunction
     /// to preserve other custom commands in the file.
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">Thrown when the advancement tier is not supported.</exception>
-    [PublicAPI]
-    public override void Update()
+    protected override void UpdateCore()
     {
         var entry = BacapAdvancement.Tier.GetDefaultMessage();
 

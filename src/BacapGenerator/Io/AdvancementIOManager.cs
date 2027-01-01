@@ -27,7 +27,9 @@ public static class AdvancementIoManager
     /// </code>
     /// </example>
     [PublicAPI]
-    public static void SaveAdvancement(ValidAdvancement advancement)
+    public static void SaveAdvancement(ValidAdvancement advancement) => SaveAdvancement(advancement, null);
+
+    private static void SaveAdvancement(ValidAdvancement advancement, BaseFunction? requestedFunction)
     {
         ArgumentNullException.ThrowIfNull(advancement);
 
@@ -45,8 +47,10 @@ public static class AdvancementIoManager
         SaveAdvancementJson(advancement);
 
         // Persist and synchronize attached functions if this is a playable BACAP advancement
-        if (advancement is BacapAdvancement bacapAdv)
-            SynchronizeBacapFunctions(bacapAdv);
+        if (advancement is not BacapAdvancement bacapAdv) return;
+
+        foreach (var function in bacapAdv.Functions)
+            SynchronizeFunction(function, function == requestedFunction);
     }
 
     /// <summary>
@@ -77,20 +81,11 @@ public static class AdvancementIoManager
         if (advancement is not BacapAdvancement bacap)
             return;
 
-        DeleteIfExists(bacap.MacroFunction.OriginalFile);
-        DeleteIfExists(bacap.MacroFunction.File);
-
-        DeleteIfExists(bacap.MsgFunction.OriginalFile);
-        DeleteIfExists(bacap.MsgFunction.File);
-
-        DeleteIfExists(bacap.ExpRewardFunction.OriginalFile);
-        DeleteIfExists(bacap.ExpRewardFunction.File);
-
-        DeleteIfExists(bacap.ItemRewardFunction.OriginalFile);
-        DeleteIfExists(bacap.ItemRewardFunction.File);
-
-        DeleteIfExists(bacap.TrophyRewardFunction.OriginalFile);
-        DeleteIfExists(bacap.TrophyRewardFunction.File);
+        foreach (var function in bacap.Functions)
+        {
+            DeleteIfExists(function.OriginalFile);
+            DeleteIfExists(function.File);
+        }
     }
 
     /// <summary>
@@ -104,11 +99,10 @@ public static class AdvancementIoManager
     {
         ArgumentNullException.ThrowIfNull(advancement);
 
-        if (function is null)
+        if (function is null || !function.IsEnabled)
             return;
 
-        WriteFunctionSafely(function);
-        SaveAdvancement(advancement);
+        SaveAdvancement(advancement, function);
     }
 
     /// <summary>
@@ -148,72 +142,29 @@ public static class AdvancementIoManager
         advancement.File.Refresh();
     }
 
-    /// <summary>
-    /// Synchronizes all five BACAP function files according to datapack capabilities and override rules.
-    /// </summary>
-    /// <param name="advancement">The BACAP advancement owning the functions.</param>
-    private static void SynchronizeBacapFunctions(BacapAdvancement advancement)
+    private static void SynchronizeFunction(BaseFunction function, bool explicitlyRequested)
     {
-        var settings = advancement.Datapack.Settings;
-        var isCompatibility = settings.DatapackType == DatapackType.CompatibilityAddon || advancement.IsOverride;
-
-        var allowMsg = !isCompatibility || settings.CompatibilityAddonSettings.IsOverridedMsg;
-        var allowMacro = !isCompatibility;
-        var allowExp = !isCompatibility || settings.CompatibilityAddonSettings.IsOverridedExpRewards;
-        var allowItems = !isCompatibility || settings.CompatibilityAddonSettings.IsOverridedItemRewards;
-        var allowTrophies = !isCompatibility || settings.CompatibilityAddonSettings.IsOverridedTrophyRewards;
-
-        // Core execution and announcement functions
-        SynchronizeFunction(advancement.MsgFunction, isEnabled: allowMsg, requireExistingOnDisk: false);
-        SynchronizeFunction(advancement.MacroFunction, isEnabled: allowMacro, requireExistingOnDisk: false);
-
-        // Optional reward functions (only persisted if explicitly configured/existing on disk)
-        SynchronizeFunction(advancement.ExpRewardFunction, isEnabled: allowExp, requireExistingOnDisk: true);
-        SynchronizeFunction(advancement.ItemRewardFunction, isEnabled: allowItems, requireExistingOnDisk: true);
-        SynchronizeFunction(advancement.TrophyRewardFunction, isEnabled: allowTrophies, requireExistingOnDisk: true);
-    }
-
-    /// <summary>
-    /// Conditionally writes or deletes a function file based on whether the feature is enabled for the datapack.
-    /// </summary>
-    /// <param name="function">The function to synchronize.</param>
-    /// <param name="isEnabled">Whether this function category is active in datapack settings.</param>
-    /// <param name="requireExistingOnDisk">
-    /// If <see langword="true"/>, the function will only be written if it already physically exists on disk.
-    /// </param>
-    private static void SynchronizeFunction(BaseFunction? function, bool isEnabled, bool requireExistingOnDisk)
-    {
-        if (function is null)
-            return;
-
-        if (!isEnabled)
+        switch (function.Mode)
         {
-            DeleteIfExists(function.OriginalFile);
-            DeleteIfExists(function.File);
-            return;
+            case FunctionMode.Disabled:
+                return;
+            case FunctionMode.Inherited:
+                // Preserve the existing cleanup behavior for compatibility overrides.
+                DeleteIfExists(function.OriginalFile);
+                DeleteIfExists(function.File);
+                return;
+            case FunctionMode.Automatic:
+                WriteFunctionSafely(function);
+                return;
+            case FunctionMode.Required:
+            case FunctionMode.Optional:
+                // Empty reward files represent an explicit choice in the setup wizard.
+                if (explicitlyRequested || function.ExistsOnDisk || File.Exists(function.OriginalFile.FullName))
+                    WriteFunctionSafely(function);
+                else
+                    function.OriginalFile = function.File;
+                return;
         }
-
-        if (requireExistingOnDisk)
-            WriteRewardFunctionIfExists(function);
-        else
-            WriteFunctionSafely(function);
-    }
-
-    /// <summary>
-    /// Writes or moves a reward function only if it already physically exists on disk.
-    /// </summary>
-    /// <param name="function">The reward function to inspect and conditionally write.</param>
-    private static void WriteRewardFunctionIfExists(BaseFunction? function)
-    {
-        if (function is null)
-            return;
-
-        // If the file exists either at current or original path, it was intentionally created
-        if (File.Exists(function.OriginalFile.FullName) || File.Exists(function.File.FullName))
-            WriteFunctionSafely(function);
-        else
-            // Keep path pointers aligned in memory without creating an empty dummy file
-            function.OriginalFile = function.File;
     }
 
     /// <summary>

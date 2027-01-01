@@ -63,8 +63,7 @@ public sealed class ItemRewardFunction : BaseFunction
     /// Preserves any unrelated custom commands (like comments or particles) in the file.
     /// </summary>
     /// <exception cref="KeyNotFoundException">Thrown when an item id is not found in the registry to get its translation key.</exception>
-    [PublicAPI]
-    public override void Update()
+    protected override void UpdateCore()
     {
         var linesToRemove = new List<IMcFunctionLine>();
         var insertIndex = -1;

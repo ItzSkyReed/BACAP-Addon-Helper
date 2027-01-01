@@ -66,26 +66,19 @@ public sealed class RewardFunctionPathRule(GenericRuleOptions options)
             return;
         }
 
-        // Refresh and check physical files existence on disk
-        bacapAdvancement.ExpRewardFunction.File.Refresh();
-        bacapAdvancement.ItemRewardFunction.File.Refresh();
-        bacapAdvancement.TrophyRewardFunction.File.Refresh();
-        bacapAdvancement.MsgFunction.File.Refresh();
-        bacapAdvancement.MacroFunction.File.Refresh();
-
-        if (settings.RequiresExpReward(bacapAdvancement) && !bacapAdvancement.ExpRewardFunction.File.Exists)
+        if (bacapAdvancement.ExpRewardFunction.IsMissing)
             ReportMissingFile(bacapAdvancement, "Experience reward function file does not exist on disk.", context);
 
-        if (settings.RequiresItemReward(bacapAdvancement) && !bacapAdvancement.ItemRewardFunction.File.Exists)
+        if (bacapAdvancement.ItemRewardFunction.IsMissing)
             ReportMissingFile(bacapAdvancement, "Item reward function file does not exist on disk.", context);
 
-        if (settings.RequiresTrophyReward(bacapAdvancement) && !bacapAdvancement.TrophyRewardFunction.File.Exists)
+        if (bacapAdvancement.TrophyRewardFunction.IsMissing)
             ReportMissingFile(bacapAdvancement, "Trophy reward function file does not exist on disk.", context);
 
-        if (!bacapAdvancement.MsgFunction.File.Exists)
+        if (bacapAdvancement.MsgFunction.IsMissing)
             ReportMissingFile(bacapAdvancement, "Message function file does not exist on disk.", context);
 
-        if (!bacapAdvancement.MacroFunction.File.Exists)
+        if (bacapAdvancement.MacroFunction.IsMissing)
             ReportMissingFile(bacapAdvancement, "Macro function file does not exist on disk.", context);
     }
 

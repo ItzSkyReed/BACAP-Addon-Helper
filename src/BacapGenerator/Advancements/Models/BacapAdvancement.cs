@@ -541,21 +541,34 @@ public class BacapAdvancement : ValidAdvancement
         };
     }
 
+    public IEnumerable<BaseFunction> RewardFunctions
+    {
+        get
+        {
+            yield return ExpRewardFunction;
+            yield return ItemRewardFunction;
+            yield return TrophyRewardFunction;
+        }
+    }
+
+    internal IEnumerable<BaseFunction> Functions
+    {
+        get
+        {
+            yield return MacroFunction;
+            yield return MsgFunction;
+            foreach (var reward in RewardFunctions)
+                yield return reward;
+        }
+    }
+
     [PublicAPI]
     public void Sync()
     {
         EnsureMutable();
 
-        MacroFunction.Update();
-
-        if (Datapack.Settings.TabRewardSettings[Tab].GenerateMessages)
-            MsgFunction.Update();
-        if (Datapack.Settings.TabRewardSettings[Tab].GenerateExperienceRewards)
-            ExpRewardFunction.Update();
-        if (Datapack.Settings.TabRewardSettings[Tab].GenerateItemRewards)
-            ItemRewardFunction.Update();
-        if (Datapack.Settings.TabRewardSettings[Tab].GenerateTrophyRewards)
-            TrophyRewardFunction.Update();
+        foreach (var function in Functions)
+            function.Update();
     }
 
     /// <summary>

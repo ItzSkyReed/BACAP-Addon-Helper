@@ -152,6 +152,15 @@ datapacks:
     type: "addon"
     release_name: "Enhanced Discoveries"
     checklist_triggers_folder: "triggers_callback"
+    # Optional per-tab switches, keyed by tab folder (including custom tabs).
+    # Omitted values default to true. Disabled files are left untouched on save.
+    # tab_reward_settings:
+    #   statistics:
+    #     generate_messages: false
+    #     generate_exp: false
+    #     generate_items: false
+    #     generate_trophies: false
+
     # Reward & milestone advancements
     advancement_legend_mc_path: "bacaped:bacap/enhanced_legend"
     milestone_mc_paths:

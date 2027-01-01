@@ -36,7 +36,6 @@ public sealed class GlobalFunctionsService
         var advancementPool = allAdvancementsPool ?? localAdvancements;
 
         var scoreAdvancements = localAdvancements.GetForUpdateScore().ToList();
-        var trophyAdvancements = localAdvancements.GetWithTrophies().ToList();
 
         var settings = datapack.Settings;
 
@@ -93,7 +92,7 @@ public sealed class GlobalFunctionsService
             $"{settings.MainNamespace}:config/{DatapackDefaults.CoopUpdateFileName}");
 
         SaveFunctionAndTag(
-            DatapackFunctionsGenerator.GenerateGrantTrophies(trophyAdvancements),
+            DatapackFunctionsGenerator.GenerateGrantTrophies(localAdvancements),
             configFuncPath,
             DatapackDefaults.GrandTrophiesFileName,
             configTags,

@@ -102,7 +102,7 @@ public sealed class TrophyRewardFunction : BaseFunction
             hasChanges = true;
         }
 
-        if (!hasChanges && BacapAdvancement.Datapack.Settings.TabRewardSettings[BacapAdvancement.Tab].GenerateTrophyRewards)
+        if (hasChanges)
             Update();
     }
 
@@ -110,8 +110,7 @@ public sealed class TrophyRewardFunction : BaseFunction
     /// Synchronizes the in-memory trophy list with the underlying <see cref="McFunction"/> AST lines,
     /// replacing old trophy commands and announcements while preserving custom commands.
     /// </summary>
-    [PublicAPI]
-    public override void Update()
+    protected override void UpdateCore()
     {
         var linesToRemove = new List<IMcFunctionLine>();
         var insertIndex = -1;

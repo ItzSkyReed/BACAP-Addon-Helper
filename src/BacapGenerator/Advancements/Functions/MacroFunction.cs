@@ -4,7 +4,6 @@ using Core.Commands.Impl;
 using Core.McFunctions.Models;
 using Core.McFunctions.Models.Extensions;
 using Core.SNBT;
-using JetBrains.Annotations;
 
 namespace BacapGenerator.Advancements.Functions;
 
@@ -27,8 +26,7 @@ public sealed class MacroFunction : BaseFunction
 
     }
 
-    [PublicAPI]
-    public override void Update()
+    protected override void UpdateCore()
     {
         var advId = BacapAdvancement.McPath;
         var rewardId = MinecraftUtils.StripNamespace(BacapAdvancement.Advancement.Rewards!.Function!);

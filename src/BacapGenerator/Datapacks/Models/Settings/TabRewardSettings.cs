@@ -1,41 +1,26 @@
-﻿using System.Text.RegularExpressions;
-using BacapGenerator.Common;
-using BacapGenerator.Configuration.Exceptions;
-using JetBrains.Annotations;
+﻿using JetBrains.Annotations;
 using Microsoft.Extensions.Configuration;
 
 namespace BacapGenerator.Datapacks.Models.Settings;
 
-/// <summary>
-/// Represents a user-defined settings for reward in tabs.
-/// </summary>
-public sealed partial class TabRewardSettings
+/// <summary>Per-tab switches. Omitted switches keep the datapack defaults.</summary>
+public sealed class TabRewardSettings
 {
-    /// <summary>
-    /// Whatever generate messages for advancements in this tab or not
-    /// </summary>
+    internal static TabRewardSettings Default { get; } = new();
+
     [PublicAPI]
     [ConfigurationKeyName("generate_messages")]
-    public required bool GenerateMessages { get; init; } = true;
+    public bool GenerateMessages { get; init; } = true;
 
-    /// <summary>
-    /// Whatever generate messages for advancements in this tab or not
-    /// </summary>
     [PublicAPI]
     [ConfigurationKeyName("generate_exp")]
-    public required bool GenerateExperienceRewards { get; init; } = true;
+    public bool GenerateExperienceRewards { get; init; } = true;
 
-    /// <summary>
-    /// Whatever generate messages for advancements in this tab or not
-    /// </summary>
     [PublicAPI]
-    [ConfigurationKeyName("generate_exp")]
-    public required bool GenerateItemRewards { get; init; } = true;
+    [ConfigurationKeyName("generate_items")]
+    public bool GenerateItemRewards { get; init; } = true;
 
-    /// <summary>
-    /// Whatever generate messages for advancements in this tab or not
-    /// </summary>
     [PublicAPI]
-    [ConfigurationKeyName("generate_exp")]
-    public required bool GenerateTrophyRewards { get; init; } = true;
+    [ConfigurationKeyName("generate_trophies")]
+    public bool GenerateTrophyRewards { get; init; } = true;
 }

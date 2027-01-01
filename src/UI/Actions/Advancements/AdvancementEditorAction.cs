@@ -100,7 +100,7 @@ public class AdvancementEditorAction(DatapackRegistry registry) : IManageAdvance
         TuiTheme.RenderHeader(Markup.Escape($"Edit Advancement: {advancement.TitleText} [{advancement.Datapack.Id}]"));
 
         var descPreview = Truncate(advancement.DescriptionText, 80);
-        var choices = BuildAvailableOptions(advancement.Datapack.Settings);
+        var choices = BuildAvailableOptions(advancement);
 
         var option = await TuiTheme.PromptValueSelectionOrDefaultAsync(
             "Choose an advancement property or function to configure (press [bold]Q[/] to return):",
@@ -170,17 +170,14 @@ public class AdvancementEditorAction(DatapackRegistry registry) : IManageAdvance
 
             case AdvancementEditOption.ManageExperience:
                 await new ChangeExpAction(advancement, askConfirmation: false).ExecuteAsync();
-                AdvancementIoManager.SaveAdvancement(advancement);
                 break;
 
             case AdvancementEditOption.ManageItems:
                 await new ChangeItemAction(advancement, askConfirmation: false).ExecuteAsync();
-                AdvancementIoManager.SaveAdvancement(advancement);
                 break;
 
             case AdvancementEditOption.ManageTrophies:
                 await new ChangeTrophyAction(advancement, askConfirmation: false).ExecuteAsync();
-                AdvancementIoManager.SaveAdvancement(advancement);
                 break;
 
             case AdvancementEditOption.Delete:
@@ -194,9 +191,9 @@ public class AdvancementEditorAction(DatapackRegistry registry) : IManageAdvance
     /// <summary>
     /// Constructs the list of permitted menu choices according to datapack capabilities.
     /// </summary>
-    /// <param name="settings">The parent datapack settings.</param>
+    /// <param name="advancement">The advancement currently being edited.</param>
     /// <returns>A list of eligible <see cref="AdvancementEditOption"/> entries.</returns>
-    private static List<AdvancementEditOption> BuildAvailableOptions(DatapackSettings settings)
+    private static List<AdvancementEditOption> BuildAvailableOptions(BacapAdvancement advancement)
     {
         var options = new List<AdvancementEditOption>(10)
         {
@@ -207,13 +204,13 @@ public class AdvancementEditorAction(DatapackRegistry registry) : IManageAdvance
             AdvancementEditOption.ChangeTier
         };
 
-        if (settings.SupportsExpRewards())
+        if (advancement.ExpRewardFunction.IsEnabled)
             options.Add(AdvancementEditOption.ManageExperience);
 
-        if (settings.SupportsItemRewards())
+        if (advancement.ItemRewardFunction.IsEnabled)
             options.Add(AdvancementEditOption.ManageItems);
 
-        if (settings.SupportsTrophyRewards())
+        if (advancement.TrophyRewardFunction.IsEnabled)
             options.Add(AdvancementEditOption.ManageTrophies);
 
         options.Add(AdvancementEditOption.Delete);

@@ -114,18 +114,16 @@ public sealed class DatapackSettings
                       kvp => kvp.Value)
                   ?? FrozenDictionary<BacapTab, string>.Empty;
 
-
     [PublicAPI]
     [ConfigurationKeyName("tab_reward_settings")]
     public Dictionary<string, TabRewardSettings>? RawTabRewardSettings { get; init; }
-    
+
     [PublicAPI]
     public FrozenDictionary<BacapTab, TabRewardSettings> TabRewardSettings =>
         field ??= RawTabRewardSettings?.ToFrozenDictionary(
                       kvp => BacapTab.FromFolderName(kvp.Key),
                       kvp => kvp.Value)
                   ?? FrozenDictionary<BacapTab, TabRewardSettings>.Empty;
-
 
     /// <summary>
     /// Gets the reverse mapping of milestone advancement Minecraft paths to their target tabs.
@@ -262,6 +260,18 @@ public sealed class DatapackSettings
                 DatapackErrorKind.MissingPath,
                 $"Checklist triggers folder must be defined for datapack '{datapackId}' because checklists are present.",
                 nameof(ChecklistTriggersFolder));
+        }
+
+        if (RawTabRewardSettings is not null)
+        {
+            foreach (var folder in RawTabRewardSettings.Keys)
+            {
+                if (!BacapTab.TryFromFolderName(folder, out _))
+                    throw new DatapackConfigurationException(
+                        datapackId, DatapackErrorKind.InvalidTabConfiguration,
+                        $"Unknown reward tab '{folder}' in datapack '{datapackId}'.",
+                        $"tab_reward_settings.{folder}");
+            }
         }
 
         LanguagePackSettings?.Validate(datapackId);

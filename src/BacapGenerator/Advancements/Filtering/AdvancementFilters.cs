@@ -22,7 +22,7 @@ public static class AdvancementFilters
         /// </summary>
         public IEnumerable<BacapAdvancement> GetWithTrophies()
         {
-            return advancements.Where(a => a.TrophyRewardFunction.Trophies.Count > 0);
+            return advancements.Where(a => a.TrophyRewardFunction is { IsEnabled: true, Trophies.Count: > 0 });
         }
 
         /// <summary>
